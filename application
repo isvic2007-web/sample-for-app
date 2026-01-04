@@ -1,0 +1,69 @@
+-- Roblox Luau Script App
+
+-- Create a new part
+local function createPart(size, position, color, name)
+    local part = Instance.new("Part")
+    part.Size = size
+    part.Position = position
+    part.Color = color
+    part.Anchored = true
+    part.Name = name
+    part.Parent = workspace
+    return part
+end
+
+-- Create multiple parts
+local function createParts()
+    local colors = {Color3.fromRGB(255, 0, 0), Color3.fromRGB(0, 255, 0), Color3.fromRGB(0, 0, 255)}
+    for i = 1, 10 do
+        createPart(Vector3.new(4, 1, 4), Vector3.new(i * 5, 5, 0), colors[(i % 3) + 1], "Part" .. i)
+    end
+end
+
+-- Move a part down over time
+local function movePart(part)
+    for i = 1, 50 do
+        part.Position = part.Position + Vector3.new(0, -0.2, 0)
+        wait(0.1)
+    end
+end
+
+-- Rotate a part
+local function rotatePart(part)
+    for i = 1, 360, 5 do
+        part.CFrame = part.CFrame * CFrame.Angles(0, math.rad(5), 0)
+        wait(0.1)
+    end
+end
+
+-- Create a GUI button
+local function createButton()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 200, 0, 50)
+    button.Position = UDim2.new(0.5, -100, 0.5, -25)
+    button.Text = "Click Me!"
+    button.Parent = screenGui
+
+    button.MouseButton1Click:Connect(function()
+        local part = createPart(Vector3.new(2, 1, 2), Vector3.new(0, 10, 0), Color3.fromRGB(1, 1, 0), "ClickedPart")
+        movePart(part)
+    end)
+end
+
+-- Create a function to handle player joins
+local function onPlayerAdded(player)
+    createButton()
+end
+
+-- Connect player added event
+game.Players.PlayerAdded:Connect(onPlayerAdded)
+
+-- Create a loop that spawns parts every few seconds
+while true do
+    local newPart = createPart(Vector3.new(3, 1, 3), Vector3.new(math.random(-50, 50), 10, math.random(-50, 50)), Color3.new(math.random(), math.random(), math.random()), "RandomPart")
+    rotatePart(newPart)
+    wait(3) -- Wait 3 seconds before spawning a new part
+end
